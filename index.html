@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distribuir Auxílio-Acidente — Ferramenta por Tribunal de Justiça</title>
+<meta name="description" content="Ferramenta de distribuição de ações de auxílio-acidente (B-94) contra o INSS na Justiça Estadual. Escolha o estado e veja o sistema, o link direto e o passo a passo do protocolo.">
+<style>
+  :root{
+    --azul:#1e3a8a;
+    --azul-2:#2563eb;
+    --azul-claro:#eff4ff;
+    --azul-borda:#c7d7f5;
+    --cinza-900:#1f2937;
+    --cinza-700:#374151;
+    --cinza-600:#4b5563;
+    --cinza-500:#6b7280;
+    --cinza-400:#9ca3af;
+    --cinza-300:#d1d5db;
+    --cinza-200:#e5e7eb;
+    --cinza-100:#f3f4f6;
+    --cinza-50:#f9fafb;
+    --branco:#ffffff;
+    --verde:#16a34a;
+    --verde-claro:#f0fdf4;
+    --verde-borda:#bbf7d0;
+    --ambar-bg:#fff7ed;
+    --ambar-borda:#fed7aa;
+    --ambar-tx:#9a3412;
+    --sombra:0 1px 3px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.04);
+    --sombra-md:0 4px 16px rgba(16,24,40,.08);
+    --sombra-lg:0 12px 40px rgba(16,24,40,.14);
+    --raio:12px;
+    --topbar-h:60px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + 12px)}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--cinza-700);background:var(--cinza-50);line-height:1.65;font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- TOPO FIXO ---------- */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;height:var(--topbar-h);z-index:100;
+    background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(10px);
+    border-bottom:1px solid var(--cinza-200);
+    display:flex;align-items:center;gap:18px;padding:0 20px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;flex-shrink:0;text-decoration:none}
+  .brand .mark{
+    width:30px;height:30px;border-radius:8px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul-2) 100%);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;
+  }
+  .brand b{color:var(--cinza-900);font-size:15px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .brand span{color:var(--cinza-500);font-size:11px;display:block;line-height:1;margin-top:2px;font-weight:500}
+  nav.menu{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  nav.menu::-webkit-scrollbar{display:none}
+  nav.menu a{
+    text-decoration:none;color:var(--cinza-600);font-weight:600;font-size:13.5px;
+    padding:7px 12px;border-radius:8px;white-space:nowrap;transition:.15s;
+  }
+  nav.menu a:hover{background:var(--cinza-100);color:var(--azul)}
+
+  /* ---------- HERO / BUSCA ---------- */
+  .hero{
+    margin-top:var(--topbar-h);
+    background:linear-gradient(160deg,#f4f8ff 0%,#f9fafb 60%);
+    border-bottom:1px solid var(--cinza-200);
+    padding:48px 20px 40px;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  .hero .wrap{text-align:center}
+  .eyebrow{display:inline-block;color:var(--azul-2);background:var(--azul-claro);border:1px solid var(--azul-borda);
+    font-weight:700;font-size:12px;letter-spacing:.4px;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  .hero h1{font-size:clamp(26px,5vw,40px);color:var(--cinza-900);line-height:1.12;letter-spacing:-1px;font-weight:800}
+  .hero h1 .grad{background:linear-gradient(135deg,var(--azul) 0%,var(--azul-2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p.sub{margin:14px auto 0;max-width:640px;color:var(--cinza-600);font-size:clamp(15px,2.4vw,17px)}
+
+  /* caixa de busca */
+  .buscador{max-width:620px;margin:30px auto 0}
+  .buscador label{display:block;text-align:left;font-weight:700;color:var(--cinza-700);font-size:13.5px;margin-bottom:8px}
+  .search-shell{position:relative}
+  .search-shell .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--azul-2);font-size:18px;pointer-events:none}
+  #estadoInput{
+    width:100%;padding:16px 16px 16px 46px;font-size:16px;border:2px solid var(--azul-borda);
+    border-radius:14px;background:#fff;color:var(--cinza-900);box-shadow:var(--sombra-md);transition:.15s;outline:none;
+  }
+  #estadoInput:focus{border-color:var(--azul-2);box-shadow:0 0 0 4px rgba(37,99,235,.14)}
+  #estadoInput::placeholder{color:var(--cinza-400)}
+  .sugestoes{
+    position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#fff;
+    border:1px solid var(--cinza-200);border-radius:12px;box-shadow:var(--sombra-lg);overflow:hidden;max-height:320px;overflow-y:auto;
+    display:none;text-align:left;
+  }
+  .sugestoes.show{display:block}
+  .sugestoes button{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    padding:11px 16px;font-size:14.5px;color:var(--cinza-700);border-bottom:1px solid var(--cinza-100);
+  }
+  .sugestoes button:last-child{border-bottom:none}
+  .sugestoes button:hover,.sugestoes button.hl{background:var(--azul-claro);color:var(--azul)}
+  .sugestoes .uf{flex-shrink:0;font-weight:800;font-size:11px;color:#fff;background:var(--azul-2);border-radius:6px;padding:3px 7px;min-width:34px;text-align:center}
+  .sugestoes small{color:var(--cinza-500);margin-left:auto;font-size:12px}
+  .buscador .dica{text-align:left;color:var(--cinza-500);font-size:12.5px;margin-top:8px}
+
+  /* grade de UFs */
+  .ufgrid-tit{max-width:920px;margin:34px auto 0;text-align:center;color:var(--cinza-500);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .ufgrid{max-width:920px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .ufchip{
+    background:#fff;border:1px solid var(--cinza-200);border-radius:10px;padding:9px 13px;cursor:pointer;
+    font-size:13px;font-weight:700;color:var(--cinza-700);transition:.13s;box-shadow:var(--sombra);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:58px;
+  }
+  .ufchip b{color:var(--azul);font-size:14px;letter-spacing:.3px}
+  .ufchip span{font-size:10.5px;color:var(--cinza-500);font-weight:600}
+  .ufchip:hover{border-color:var(--azul-2);background:var(--azul-claro);transform:translateY(-2px)}
+  .ufchip.sel{border-color:var(--azul-2);background:var(--azul-claro);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+
+  /* ---------- RESULTADO ---------- */
+  main{padding:0 20px 70px}
+  #resultado{max-width:920px;margin:0 auto;scroll-margin-top:74px}
+  .placeholder{
+    max-width:920px;margin:40px auto 0;text-align:center;color:var(--cinza-400);
+    border:2px dashed var(--cinza-200);border-radius:16px;padding:46px 20px;background:#fff;
+  }
+  .placeholder .big{font-size:34px;margin-bottom:8px}
+  .placeholder p{font-size:14.5px;color:var(--cinza-500)}
+
+  .resultcard{margin-top:38px;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .rc-head{
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul-2) 100%);color:#fff;border-radius:16px 16px 0 0;
+    padding:22px 24px;display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  }
+  .rc-head .estado{flex:1;min-width:200px}
+  .rc-head .estado .kk{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.82}
+  .rc-head .estado h2{font-size:clamp(20px,3.6vw,27px);font-weight:800;letter-spacing:-.4px;line-height:1.15;margin-top:2px}
+  .rc-head .estado .trib{font-size:13.5px;opacity:.9;margin-top:3px;font-weight:600}
+  .sysbadge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 16px;text-align:center;backdrop-filter:blur(4px)}
+  .sysbadge small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;opacity:.85;font-weight:700}
+  .sysbadge b{display:block;font-size:21px;font-weight:800;line-height:1.1;margin-top:2px}
+
+  .rc-body{background:#fff;border:1px solid var(--cinza-200);border-top:none;border-radius:0 0 16px 16px;padding:6px 24px 24px;box-shadow:var(--sombra-md)}
+
+  .conf{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin-top:14px}
+  .conf.ALTA{background:var(--verde-claro);color:#15803d;border:1px solid var(--verde-borda)}
+  .conf.MEDIA{background:var(--ambar-bg);color:var(--ambar-tx);border:1px solid var(--ambar-borda)}
+  .conf .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+  .btn-abrir{
+    display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--azul) 0%,var(--azul-2) 100%);
+    color:#fff;text-decoration:none;font-weight:800;font-size:15.5px;padding:14px 22px;border-radius:12px;
+    box-shadow:var(--sombra-md);transition:.15s;
+  }
+  .btn-abrir:hover{transform:translateY(-2px);box-shadow:var(--sombra-lg)}
+  .btn-abrir .seta{font-size:17px}
+  .btn-sec{
+    display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--azul);text-decoration:none;
+    font-weight:700;font-size:14px;padding:14px 18px;border-radius:12px;border:1.5px solid var(--azul-borda);transition:.15s;
+  }
+  .btn-sec:hover{background:var(--azul-claro);border-color:var(--azul-2)}
+
+  .metodo{background:var(--azul-claro);border:1px solid var(--azul-borda);border-radius:var(--raio);padding:13px 16px;margin:16px 0;font-size:14px;color:#1e3a8a}
+  .metodo b{font-weight:800}
+
+  .alerta{background:var(--ambar-bg);border:1px solid var(--ambar-borda);border-radius:var(--raio);padding:13px 16px;margin:16px 0;font-size:13.7px;color:var(--ambar-tx)}
+  .alerta b{font-weight:800}
+  .nota-comp{background:var(--cinza-100);border:1px solid var(--cinza-200);border-radius:var(--raio);padding:13px 16px;margin:16px 0;font-size:13.7px;color:var(--cinza-700)}
+  .nota-comp b{color:var(--cinza-900)}
+
+  .sec-tit{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--cinza-500);margin:24px 0 4px}
+
+  /* passos */
+  ol.passos{list-style:none;counter-reset:p;margin:8px 0}
+  ol.passos li{counter-increment:p;position:relative;padding:9px 0 9px 42px;font-size:14.5px;border-bottom:1px solid var(--cinza-100)}
+  ol.passos li:last-child{border-bottom:none}
+  ol.passos li::before{
+    content:counter(p);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:8px;
+    background:var(--azul-claro);color:var(--azul);border:1px solid var(--azul-borda);
+    font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;
+  }
+  ol.passos li strong{color:var(--cinza-900)}
+  .destaque-cnj{color:var(--azul-2);font-weight:700}
+
+  /* prompt IA */
+  details.ia{background:#fff;border:1.5px solid var(--azul-borda);border-radius:var(--raio);margin:16px 0 4px;overflow:hidden}
+  details.ia[open]{box-shadow:var(--sombra-md)}
+  details.ia>summary{list-style:none;cursor:pointer;padding:15px 18px;display:flex;align-items:center;gap:12px;user-select:none;background:var(--azul-claro)}
+  details.ia>summary::-webkit-details-marker{display:none}
+  details.ia .ico{flex-shrink:0;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--azul) 0%,var(--azul-2) 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+  details.ia .stit{flex:1;color:var(--cinza-900);font-weight:700;font-size:14.5px;line-height:1.3}
+  details.ia .stit small{display:block;color:var(--cinza-500);font-weight:600;font-size:12px;margin-top:1px}
+  details.ia .chev{color:var(--cinza-400);transition:transform .2s}
+  details.ia[open] .chev{transform:rotate(180deg);color:var(--azul)}
+  .ia-body{padding:16px 18px 18px}
+  .ia-body p{font-size:13.7px;margin-bottom:8px}
+
+  .prompt{position:relative;margin:10px 0 4px}
+  .prompt pre{
+    background:#0f1b33;color:#e6edf9;border-radius:var(--raio);padding:16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+    overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;border:1px solid #1e2d4d;
+  }
+  .copy-btn{
+    position:absolute;top:10px;right:10px;z-index:2;background:rgba(255,255,255,.10);color:#dbe6fb;
+    border:1px solid rgba(255,255,255,.22);font-weight:700;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.15s;backdrop-filter:blur(4px);
+  }
+  .copy-btn:hover{background:var(--azul-2);border-color:var(--azul-2);color:#fff}
+  .copy-btn.copied{background:var(--verde);border-color:var(--verde);color:#fff}
+
+  /* checklist do card */
+  .check{background:var(--verde-claro);border:1px solid var(--verde-borda);border-radius:var(--raio);padding:15px 18px;margin:18px 0 0}
+  .check h4{color:#14532d;font-size:14.5px;margin-bottom:6px}
+  .check ul{list-style:none}
+  .check li{padding:4px 0 4px 24px;position:relative;font-size:13.7px;color:#166534}
+  .check li::before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:800}
+
+  /* ---------- BLOCOS DE REFERÊNCIA ---------- */
+  section.ref{max-width:920px;margin:54px auto 0;padding-top:6px}
+  .ref-head{border-left:4px solid var(--azul-2);padding:4px 0 4px 16px;margin-bottom:14px}
+  .ref-head .kicker{color:var(--azul-2);font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase}
+  .ref-head h2{color:var(--cinza-900);font-size:clamp(20px,3.5vw,26px);line-height:1.15;letter-spacing:-.4px;font-weight:800;margin-top:2px}
+  .ref-head p{color:var(--cinza-600);font-size:14px;margin-top:6px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .fcard{background:#fff;border:1px solid var(--cinza-200);border-radius:var(--raio);padding:15px 17px;box-shadow:var(--sombra)}
+  .fcard h4{color:var(--azul);font-size:13.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+  .fcard p{font-size:14px;margin:3px 0}
+  .fcard .big{font-size:16px;font-weight:800;color:var(--cinza-900)}
+  .fcard small{color:var(--cinza-500);font-size:12.5px}
+  .fcard ul{list-style:none;margin-top:4px}
+  .fcard li{padding:3px 0 3px 20px;position:relative;font-size:13.5px}
+  .fcard li::before{content:"□";position:absolute;left:0;color:var(--azul-2);font-weight:700}
+  code.inl{background:var(--cinza-100);border:1px solid var(--cinza-200);border-radius:6px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--azul)}
+
+  /* tabela panorama */
+  .panorama{margin-top:14px;overflow-x:auto;border-radius:var(--raio);box-shadow:var(--sombra);border:1px solid var(--cinza-200)}
+  table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;min-width:540px}
+  table.t th{background:var(--azul);color:#fff;text-align:left;padding:10px 12px;font-weight:700;font-size:12.5px}
+  table.t td{padding:9px 12px;border-top:1px solid var(--cinza-200);vertical-align:middle}
+  table.t tr:nth-child(even) td{background:var(--cinza-50)}
+  table.t tr.clic{cursor:pointer;transition:.12s}
+  table.t tr.clic:hover td{background:var(--azul-claro)}
+  .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .pill.PJe{background:#e0e7ff;color:#3730a3}
+  .pill.eSAJ{background:#dcfce7;color:#166534}
+  .pill.eproc{background:#fef3c7;color:#92400e}
+  .pill.Projudi{background:#fae8ff;color:#86198f}
+  .pill.Tucujuris,.pill.Portal{background:#ffe4e6;color:#9f1239}
+
+  /* aviso crítico */
+  .critico{background:#fff7ed;border:1px solid var(--ambar-borda);border-left:4px solid #f59e0b;border-radius:var(--raio);padding:16px 18px;margin-top:20px}
+  .critico h4{color:var(--ambar-tx);font-size:14.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .critico p{color:#7c2d12;font-size:13.5px;margin:5px 0}
+
+  footer{border-top:1px solid var(--cinza-200);background:#fff;padding:32px 20px;text-align:center;margin-top:50px}
+  footer .wrap{color:var(--cinza-500);font-size:13px}
+  footer b{color:var(--cinza-700)}
+  .toTop{position:fixed;right:18px;bottom:18px;z-index:90;background:var(--azul);color:#fff;border:none;
+    width:44px;height:44px;border-radius:50%;font-size:18px;cursor:pointer;box-shadow:var(--sombra-md);
+    opacity:0;pointer-events:none;transition:.2s}
+  .toTop.show{opacity:1;pointer-events:auto}
+  .toTop:hover{background:var(--azul-2)}
+
+  @media (max-width:680px){
+    :root{--topbar-h:54px}
+    .topbar{padding:0 12px;gap:10px}
+    .brand span{display:none}
+    .hero{padding:34px 16px 30px}
+    main{padding:0 14px 56px}
+    .grid2{grid-template-columns:1fr}
+    .rc-head{padding:18px 18px}
+    .rc-body{padding:6px 16px 20px}
+    .ufchip{min-width:52px;padding:8px 10px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#topo" aria-label="Início">
+    <span class="mark">B94</span>
+    <span><b>Distribuir Auxílio-Acidente</b><span>Ferramenta de protocolo · Método Ivanoff</span></span>
+  </a>
+  <nav class="menu" id="menu">
+    <a href="#topo">Buscar estado</a>
+    <a href="#dados-fixos">Dados fixos</a>
+    <a href="#panorama">Mapa de sistemas</a>
+    <a href="#checklist">Checklist</a>
+  </nav>
+</header>
+
+<section class="hero" id="topo">
+  <div class="wrap">
+    <span class="eyebrow">Parceria RHILO · Justiça Estadual (nunca Federal)</span>
+    <h1>Onde está o seu cliente?<br><span class="grad">Eu digo onde e como protocolar.</span></h1>
+    <p class="sub">Digite o <b>estado</b> (ou a cidade) onde mora o segurado. A ferramenta mostra na hora o <b>sistema</b> do tribunal, abre o <b>link direto</b> para você logar e entrega o <b>passo a passo</b> da distribuição da ação de auxílio-acidente (B-94) contra o INSS.</p>
+  </div>
+
+  <div class="buscador">
+    <label for="estadoInput">Estado ou cidade do segurado</label>
+    <div class="search-shell">
+      <span class="ic">⚲</span>
+      <input id="estadoInput" type="text" autocomplete="off" placeholder="Ex.: São Paulo, SP, Bahia, Florianópolis…" aria-label="Buscar estado ou cidade">
+      <div class="sugestoes" id="sugestoes"></div>
+    </div>
+    <p class="dica">💡 Pode digitar a sigla (SP, BA, SC), o nome do estado ou a capital. Ou toque num estado no mapa abaixo.</p>
+  </div>
+
+  <div class="ufgrid-tit">Ou escolha o estado</div>
+  <div class="ufgrid" id="ufgrid"></div>
+</section>
+
+<main>
+  <div id="resultado">
+    <div class="placeholder" id="placeholder">
+      <div class="big">🗺️</div>
+      <p>Escolha o estado acima para ver o sistema, o link de acesso e o passo a passo.</p>
+    </div>
+  </div>
+
+  <!-- ============ DADOS FIXOS ============ -->
+  <section class="ref" id="dados-fixos">
+    <div class="ref-head">
+      <div class="kicker">Vale para todos os tribunais</div>
+      <h2>Dados fixos da ação de auxílio-acidente</h2>
+      <p>Padronizados pelas Tabelas Processuais Unificadas do CNJ e pela natureza da ação — não mudam conforme o sistema.</p>
+    </div>
+    <div class="grid2">
+      <div class="fcard">
+        <h4>⚖️ Competência</h4>
+        <p class="big">Justiça Comum Estadual</p>
+        <small>Ação acidentária contra o INSS. <b>Nunca Justiça Federal.</b> Âncora: Tema 416/STJ; art. 86 e art. 21, IV, "d" da Lei 8.213/91 <i>(conferir o enquadramento em fonte oficial).</i></small>
+      </div>
+      <div class="fcard">
+        <h4>🏛️ Réu</h4>
+        <p class="big">INSS</p>
+        <small>Instituto Nacional do Seguro Social — autarquia federal, mas a acidentária corre na Justiça Estadual.<br>CNPJ <code class="inl">29.979.036/0001-40</code> <i>(conferir antes de protocolar)</i>. Em regra já está cadastrado na base — buscar e selecionar.</small>
+      </div>
+      <div class="fcard">
+        <h4>📑 Classe processual (CNJ)</h4>
+        <p class="big">Procedimento Comum Cível</p>
+        <small>Código <code class="inl">7</code>. Em alguns sistemas aparece só como "Procedimento Comum".</small>
+      </div>
+      <div class="fcard">
+        <h4>🏷️ Assunto (CNJ)</h4>
+        <p class="big">Auxílio-Acidente (Art. 86)</p>
+        <small>Direito Previdenciário → Benefícios em Espécie. Buscar o termo exato e <b>confirmar o código que o sistema exibir</b> (não anotar de memória). Complementares conforme o caso: Conversão / Restabelecimento / Concessão / Acidente de Trabalho.</small>
+      </div>
+      <div class="fcard">
+        <h4>✅ Marcadores</h4>
+        <ul>
+          <li><b>Justiça Gratuita:</b> SIM (juntar Declaração de Hipossuficiência)</li>
+          <li><b>Segredo de Justiça:</b> NÃO (regra; avaliar caso a caso)</li>
+          <li><b>Prioridade:</b> marcar se idoso 60+, doença grave ou outra hipótese legal</li>
+          <li><b>Valor da causa:</b> conforme o demonstrativo (em regra 12 parcelas + atrasados / padrão RHILO)</li>
+        </ul>
+      </div>
+      <div class="fcard">
+        <h4>📎 Documentos da inicial</h4>
+        <ul>
+          <li>Petição inicial (PDF/A, assinada)</li>
+          <li>Procuração + Declaração de Hipossuficiência</li>
+          <li>Documentos pessoais (RG/CPF, comprovante de residência)</li>
+          <li>CAT, CNIS, Carta de concessão/cessação (B31/B91)</li>
+          <li>Comunicação de decisão do INSS / laudo SABI</li>
+          <li>Laudos, exames e atestados médicos</li>
+          <li>Demonstrativo / cálculo do valor da causa</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANORAMA ============ -->
+  <section class="ref" id="panorama">
+    <div class="ref-head">
+      <div class="kicker">26 Tribunais de Justiça (exceto TJRS — não se distribui)</div>
+      <h2>Mapa de sistemas por tribunal</h2>
+      <p>Clique em qualquer linha para abrir o cartão completo daquele estado. O sistema é sempre <b>confirmado no 1º acesso</b> no portal oficial.</p>
+    </div>
+    <div class="panorama">
+      <table class="t">
+        <thead><tr><th>UF</th><th>Tribunal</th><th>Sistema</th><th>Confiança</th></tr></thead>
+        <tbody id="panoramaBody"></tbody>
+      </table>
+    </div>
+
+    <div class="critico">
+      <h4>⚠️ Regra inviolável do escritório</h4>
+      <p>A coluna "Sistema" é uma <b>indicação verificada em junho/2026</b>, mas tribunais migram de sistema com frequência (o TJSC saiu do SAJ p/ eproc; o <b>TJAM</b> saiu do e-SAJ p/ Projudi em jan/2025; o <b>TJAP</b> passou a peticionar no PJe; o <b>TJSE</b> usa Portal do Advogado próprio). <b>Antes da 1ª distribuição em cada estado, confirme o sistema vigente no portal oficial do TJ ou no Painel de Sistemas do CNJ.</b></p>
+      <p>Nunca inventar classe, assunto, código ou competência: o que estiver "a conferir" deve ser confirmado na própria tela do sistema (busca/autocomplete) ou em fonte oficial.</p>
+    </div>
+  </section>
+
+  <!-- ============ CHECKLIST FINAL ============ -->
+  <section class="ref" id="checklist">
+    <div class="ref-head">
+      <div class="kicker">Depois de protocolar</div>
+      <h2>Checklist final de cada distribuição</h2>
+      <p>O que anotar e salvar na pasta do cliente no Drive.</p>
+    </div>
+    <div class="check" style="max-width:none">
+      <h4>Conferir e guardar</h4>
+      <ul>
+        <li>Tribunal e SISTEMA usado (confirmado no portal antes de iniciar)</li>
+        <li>Comarca/Foro e VARA distribuída</li>
+        <li>Classe lançada: Procedimento Comum Cível (7)</li>
+        <li>Assunto lançado: Auxílio-Acidente (Art. 86) + código exibido</li>
+        <li>Partes conferidas (segurado × INSS / CNPJ)</li>
+        <li>Justiça Gratuita marcada · Valor da Causa lançado · Prioridade (se aplicável)</li>
+        <li>Todos os anexos subidos e classificados</li>
+        <li>NÚMERO CNJ do processo gerado · Data e hora do protocolo</li>
+        <li>Recibo/comprovante salvo na pasta do cliente (Drive)</li>
+        <li>Lançamento no ProJuris ADV (prazo/Kanban) e no Calendar, se for o caso</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Rodrigo Ivanoff Advocacia e Assessoria</b> — OAB/SP 294.830 · Colina/SP<br>
+    Ferramenta interna de distribuição de auxílio-acidente (B-94) · Parceria RHILO / casos próprios · Justiça Estadual.<br>
+    <small>Sistemas conferidos em jun/2026. Sempre confirme o sistema vigente no portal oficial do tribunal antes do 1º protocolo no estado.</small>
+  </div>
+</footer>
+
+<button class="toTop" id="toTop" aria-label="Voltar ao topo">↑</button>
+
+<script>
+/* ============================================================
+   DADOS — Tribunal × Sistema × URL (verificados jun/2026)
+   ============================================================ */
+const TRIBUNAIS = [
+  {uf:"AC", estado:"Acre", capital:"Rio Branco", trib:"TJAC", sis:"eSAJ", url:"https://esaj.tjac.jus.br/esaj/portal.do?servico=820100", conf:"ALTA", obs:""},
+  {uf:"AP", estado:"Amapá", capital:"Macapá", trib:"TJAP", sis:"PJe", url:"https://pje.tjap.jus.br/1g/login.seam", conf:"ALTA", obs:"Peticionamento inicial é no PJe. O Tucujuris ficou para consulta/gestão — não use o Tucujuris para feito novo."},
+  {uf:"AM", estado:"Amazonas", capital:"Manaus", trib:"TJAM", sis:"Projudi", url:"https://projudi.tjam.jus.br/projudi/", conf:"ALTA", obs:"ATENÇÃO: o TJAM saiu do e-SAJ. Desde 01/01/2025 a inicial de 1º grau é EXCLUSIVA no Projudi. Não use o e-SAJ para feito novo."},
+  {uf:"PA", estado:"Pará", capital:"Belém", trib:"TJPA", sis:"PJe", url:"https://pje.tjpa.jus.br/pje/login.seam", conf:"ALTA", obs:""},
+  {uf:"RO", estado:"Rondônia", capital:"Porto Velho", trib:"TJRO", sis:"PJe", url:"https://pjepg.tjro.jus.br/pje/login.seam", conf:"ALTA", obs:"\"pjepg\" = PJe Primeiro Grau."},
+  {uf:"RR", estado:"Roraima", capital:"Boa Vista", trib:"TJRR", sis:"Projudi", url:"https://projudi.tjrr.jus.br/", conf:"MEDIA", obs:"Cível comum tramita no Projudi; o PJe atende Juizado da Fazenda Pública e 2º grau. Confirme a competência da vara antes de distribuir."},
+  {uf:"TO", estado:"Tocantins", capital:"Palmas", trib:"TJTO", sis:"eproc", url:"https://www.tjto.jus.br/eproc", conf:"MEDIA", obs:"O endereço de produção do eproc varia por versão. Entre pelo portal oficial (tjto.jus.br/eproc) e clique no botão \"1º grau\", que fica sempre atualizado."},
+  {uf:"AL", estado:"Alagoas", capital:"Maceió", trib:"TJAL", sis:"eSAJ", url:"https://www2.tjal.jus.br/esaj/portal.do?servico=820100", conf:"ALTA", obs:""},
+  {uf:"BA", estado:"Bahia", capital:"Salvador", trib:"TJBA", sis:"PJe", url:"https://pje.tjba.jus.br/pje/login.seam", conf:"ALTA", obs:"Recomendam o navegador PJe."},
+  {uf:"CE", estado:"Ceará", capital:"Fortaleza", trib:"TJCE", sis:"eSAJ", url:"https://esaj.tjce.jus.br/esaj/portal.do?servico=820100", conf:"ALTA", obs:""},
+  {uf:"MA", estado:"Maranhão", capital:"São Luís", trib:"TJMA", sis:"PJe", url:"https://pje.tjma.jus.br/pje/login.seam", conf:"ALTA", obs:"Certificado A3 ICP-Brasil."},
+  {uf:"PB", estado:"Paraíba", capital:"João Pessoa", trib:"TJPB", sis:"PJe", url:"https://pje.tjpb.jus.br/pje/login.seam", conf:"ALTA", obs:""},
+  {uf:"PE", estado:"Pernambuco", capital:"Recife", trib:"TJPE", sis:"PJe", url:"https://pje.tjpe.jus.br/1g/login.seam", conf:"ALTA", obs:""},
+  {uf:"PI", estado:"Piauí", capital:"Teresina", trib:"TJPI", sis:"PJe", url:"https://tjpi.pje.jus.br/1g/login.seam", conf:"ALTA", obs:"PJe hospedado no domínio nacional pje.jus.br."},
+  {uf:"RN", estado:"Rio Grande do Norte", capital:"Natal", trib:"TJRN", sis:"PJe", url:"https://pje1g.tjrn.jus.br/pje/login.seam", conf:"ALTA", obs:"\"pje1g\" = 1º grau."},
+  {uf:"SE", estado:"Sergipe", capital:"Aracaju", trib:"TJSE", sis:"Portal", sisNome:"Portal do Advogado (base SAJ)", url:"https://www.tjse.jus.br/portaldoadvogado/", conf:"MEDIA", obs:"O TJSE NÃO usa PJe. A inicial de 1º grau é obrigatória pelo Portal do Advogado (base SAJ), com login CPF+senha (credenciamento prévio) e validação em duas etapas — não é certificado direto na tela."},
+  {uf:"DF", estado:"Distrito Federal", capital:"Brasília", trib:"TJDFT", sis:"PJe", url:"https://pje.tjdft.jus.br/pje/login.seam", conf:"ALTA", obs:""},
+  {uf:"GO", estado:"Goiás", capital:"Goiânia", trib:"TJGO", sis:"Projudi", url:"https://projudi.tjgo.jus.br/", conf:"ALTA", obs:"Chamado de \"Processo Judicial Digital\" (PJD). Inicial de 1º grau cível no Projudi."},
+  {uf:"MT", estado:"Mato Grosso", capital:"Cuiabá", trib:"TJMT", sis:"PJe", url:"https://pje.tjmt.jus.br/pje/login.seam", conf:"ALTA", obs:"Pode exigir 2FA (gov.br / OAB) além do certificado."},
+  {uf:"MS", estado:"Mato Grosso do Sul", capital:"Campo Grande", trib:"TJMS", sis:"eSAJ", url:"https://esaj.tjms.jus.br/esaj/portal.do?servico=820100", conf:"ALTA", obs:""},
+  {uf:"ES", estado:"Espírito Santo", capital:"Vitória", trib:"TJES", sis:"PJe", url:"https://pje.tjes.jus.br/pje/login.seam", conf:"ALTA", obs:""},
+  {uf:"MG", estado:"Minas Gerais", capital:"Belo Horizonte", trib:"TJMG", sis:"PJe", url:"https://pje.tjmg.jus.br/pje/login.seam", conf:"ALTA", obs:""},
+  {uf:"RJ", estado:"Rio de Janeiro", capital:"Rio de Janeiro", trib:"TJRJ", sis:"PJe", url:"https://tjrj.pje.jus.br/1g/login.seam", conf:"ALTA", obs:"Sistema vigente para distribuição nova é o PJe (o TJRJ também opera eproc em nichos)."},
+  {uf:"SP", estado:"São Paulo", capital:"São Paulo", trib:"TJSP", sis:"eSAJ", url:"https://esaj.tjsp.jus.br/", conf:"ALTA", obs:"Exige o plug-in Web Signer no navegador para assinar com certificado."},
+  {uf:"PR", estado:"Paraná", capital:"Curitiba", trib:"TJPR", sis:"Projudi", url:"https://projudi.tjpr.jus.br/projudi/", conf:"ALTA", obs:""},
+  {uf:"SC", estado:"Santa Catarina", capital:"Florianópolis", trib:"TJSC", sis:"eproc", url:"https://eproc1g.tjsc.jus.br/eproc/", conf:"ALTA", obs:"Migrou do SAJ para o eproc. Usuário = UF+OAB (6 dígitos), ex.: SC012345."},
+];
+
+/* nome amigável e método de preferência por sistema */
+const SISTEMAS = {
+  PJe:{
+    nome:"PJe — Processo Judicial Eletrônico (CNJ)",
+    metodo:"Login por <b>certificado digital (A1/A3)</b> ou, onde permitido, gov.br. Vários TJs já exigem 2FA. Cada TJ tem sua própria URL de PJe.",
+    passos:[
+      "Acessar o PJe do TJ e fazer login (certificado digital ou gov.br).",
+      "Menu: <strong>Processo → Novo Processo</strong> (ou \"Petição Inicial\").",
+      "<strong>Seção/Jurisdição:</strong> selecionar a COMARCA e a competência correta (capital com vara especializada de acidentes/Fazenda → a vara competente; interior → vara cível/única com competência sobre acidentária).",
+      "<strong>Classe Judicial:</strong> digitar e selecionar \"Procedimento Comum Cível\" (cód. 7).",
+      "<strong>Assunto:</strong> incluir \"Auxílio-Acidente (Art. 86)\". Conferir o código exibido. Complementares só se o pedido abranger.",
+      "<strong>Partes:</strong> polo ATIVO = segurado (CPF completo); polo PASSIVO = INSS (CNPJ 29.979.036/0001-40 — buscar na base e selecionar).",
+      "<strong>Características:</strong> Justiça Gratuita = Sim; Valor da Causa; Prioridade (se for o caso); Segredo = Não.",
+      "<strong>Anexos:</strong> subir inicial e documentos em PDF/A (dentro dos limites de tamanho) e classificar cada anexo.",
+      "Conferir tudo → <strong>Protocolar / Assinar</strong>.",
+      "<span class='destaque-cnj'>ANOTAR:</span> número CNJ gerado, data/hora, vara distribuída, recibo — e salvar na pasta do cliente."
+    ]
+  },
+  eSAJ:{
+    nome:"e-SAJ / SAJ (Softplan — o \"e-saj\")",
+    metodo:"Login com <b>certificado digital</b> (no TJSP exige o plug-in <b>Web Signer</b>). Menu de peticionamento eletrônico de 1º grau.",
+    passos:[
+      "Acessar o portal e-SAJ do TJ e logar com certificado digital.",
+      "Menu: <strong>Peticionamento Eletrônico → \"Petição Inicial de 1º Grau\"</strong>.",
+      "<strong>Foro / Comarca:</strong> selecionar.",
+      "<strong>Competência / Área:</strong> selecionar a competência da ação acidentária (ver nota de competência do estado).",
+      "<strong>Classe:</strong> \"Procedimento Comum Cível\" (cód. 7).",
+      "<strong>Assunto:</strong> \"Auxílio-Acidente (Art. 86)\" — conferir o código.",
+      "<strong>Partes:</strong> requerente (segurado) e requerido (INSS, CNPJ a conferir).",
+      "<strong>Dados:</strong> Valor da Causa; Justiça Gratuita = Sim; Prioridade (se for o caso).",
+      "Anexar petição e documentos (PDF) e assinar com certificado.",
+      "<strong>Protocolar.</strong>",
+      "<span class='destaque-cnj'>ANOTAR:</span> número CNJ, recibo de protocolo, foro/vara, data/hora — salvar na pasta."
+    ]
+  },
+  eproc:{
+    nome:"eproc",
+    metodo:"Login por certificado/usuário. No TJSC o usuário é <b>UF+OAB</b> (6 dígitos). O eproc costuma exigir um documento por evento/lançamento.",
+    passos:[
+      "Acessar o eproc do TJ e logar (certificado/usuário).",
+      "Menu: <strong>\"Ações\" → \"Nova Petição Inicial\"</strong> (ou \"Distribuir\").",
+      "<strong>Competência / Localidade / Vara:</strong> selecionar.",
+      "<strong>Classe:</strong> \"Procedimento Comum\" (cód. 7).",
+      "<strong>Assunto:</strong> \"Auxílio-Acidente (Art. 86)\" — conferir o código.",
+      "<strong>Partes:</strong> autor (segurado) e réu (INSS, CNPJ a conferir).",
+      "<strong>Marcadores:</strong> Justiça Gratuita; Prioridade; Valor da Causa.",
+      "Anexar documentos (o eproc exige documento por evento/lançamento, com nome e tipo).",
+      "<strong>Protocolar.</strong>",
+      "<span class='destaque-cnj'>ANOTAR:</span> número CNJ, evento de distribuição, vara, recibo — salvar na pasta."
+    ]
+  },
+  Projudi:{
+    nome:"Projudi",
+    metodo:"Login do advogado (usuário/senha do credenciamento). No TJPR o credenciamento é feito junto à OAB/PR.",
+    passos:[
+      "Acessar o Projudi do TJ e logar (advogado).",
+      "Menu: <strong>\"Processos\" → \"Protocolar Petição Inicial\"</strong> / \"Distribuir\".",
+      "<strong>Comarca / Vara:</strong> selecionar a competente.",
+      "<strong>Classe:</strong> \"Procedimento Comum Cível\" (cód. 7).",
+      "<strong>Assunto:</strong> \"Auxílio-Acidente (Art. 86)\" — conferir o código.",
+      "<strong>Partes:</strong> ativo (segurado) e passivo (INSS, CNPJ a conferir).",
+      "<strong>Dados:</strong> Valor da Causa; Justiça Gratuita; Prioridade.",
+      "Anexar arquivos (formatos/limites do Projudi).",
+      "<strong>Protocolar/assinar.</strong>",
+      "<span class='destaque-cnj'>ANOTAR:</span> número CNJ, vara, recibo, data/hora — salvar na pasta."
+    ]
+  },
+  Portal:{
+    nome:"Portal do Advogado (TJSE — base SAJ)",
+    metodo:"O TJSE não usa PJe. Login por <b>CPF + senha</b> (credenciamento prévio) e <b>validação em duas etapas</b>. O fluxo de campos é o do SAJ.",
+    passos:[
+      "Acessar o Portal do Advogado do TJSE e logar (CPF + senha + 2FA).",
+      "Abrir <strong>Peticionamento / Petição Inicial de 1º Grau</strong>.",
+      "<strong>Foro / Comarca:</strong> selecionar o foro de domicílio do segurado.",
+      "<strong>Competência / Área:</strong> selecionar a da ação acidentária.",
+      "<strong>Classe:</strong> \"Procedimento Comum Cível\" (cód. 7).",
+      "<strong>Assunto:</strong> \"Auxílio-Acidente (Art. 86)\" — conferir o código.",
+      "<strong>Partes:</strong> requerente (segurado) e requerido (INSS, CNPJ a conferir).",
+      "<strong>Dados:</strong> Valor da Causa; Justiça Gratuita = Sim; Prioridade (se for o caso).",
+      "Anexar petição e documentos (PDF) e finalizar a assinatura.",
+      "<strong>Protocolar.</strong>",
+      "<span class='destaque-cnj'>ANOTAR:</span> número CNJ, recibo, foro/vara, data/hora — salvar na pasta."
+    ]
+  }
+};
+
+/* nota de competência específica por estado (Parte 4 do manual) */
+const COMPETENCIA = {
+  SP:"Em SÃO PAULO a acidentária tem competência especializada. Na CAPITAL, distribuir para a Vara de <b>Acidentes do Trabalho</b> (Foro Central — Fazenda Pública/Acidentes). No INTERIOR, vara cível competente do foro de domicílio do segurado.",
+  _default:"Regra prática: o foro costuma ser o do <b>domicílio do segurado (autor)</b>. Em capitais, verificar se há vara da Fazenda Pública / vara especializada que concentra a ação acidentária contra o INSS. No interior, normalmente vara cível ou vara única. <b>Confirmar a competência na comarca de domicílio do autor</b> e ajustar à organização judiciária local."
+};
+
+/* ============================================================
+   RENDERIZAÇÃO
+   ============================================================ */
+const byUf = {};
+TRIBUNAIS.forEach(t=>byUf[t.uf]=t);
+
+function sisLabel(t){ return t.sisNome || SISTEMAS[t.sis].nome; }
+function sisShort(t){ return t.sis === "Portal" ? "Portal Adv." : t.sis; }
+
+function promptIA(t){
+  const sis = sisLabel(t);
+  return `Você é meu assistente de protocolo no escritório (Rodrigo Ivanoff Adv., OAB/SP 294.830). Vou DISTRIBUIR uma ação de AUXÍLIO-ACIDENTE (B-94) contra o INSS na Justiça Estadual de ${t.estado} (${t.trib}), no sistema ${sis}.
+
+Abra esta URL e me guie campo a campo no peticionamento de petição inicial de 1º grau:
+${t.url}
+
+Use estes DADOS FIXOS (não invente nada; confirme cada código na própria tela):
+- Competência: Justiça Comum ESTADUAL (nunca Federal).
+- Classe: Procedimento Comum Cível (código 7).
+- Assunto: "Auxílio-Acidente (Art. 86)" — CONFIRME na tela o código que o sistema exibir.
+- Réu: INSS — CNPJ 29.979.036/0001-40 (buscar na base e selecionar).
+- Autor: o segurado (vou te passar os dados).
+- Justiça Gratuita: SIM. Segredo de Justiça: NÃO. Prioridade: só se idoso 60+/doença grave.
+- Valor da causa: conforme o demonstrativo (eu informo).
+- Foro: o do domicílio do segurado (confirme a vara competente).
+
+REGRAS:
+1) Pare e me pergunte sempre que faltar um dado.
+2) NUNCA invente classe, assunto, código ou competência — confirme na tela ou me pergunte.
+3) PARE ANTES de assinar/protocolar para eu conferir tudo.
+4) No fim, me ajude a anotar: número CNJ, vara, data/hora e onde está o recibo.`;
+}
+
+function escapeHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function renderResultado(uf){
+  const t = byUf[uf];
+  if(!t) return;
+  const sisNome = sisLabel(t);
+  const compNota = COMPETENCIA[uf] || COMPETENCIA._default;
+  const passos = SISTEMAS[t.sis].passos.map(p=>`<li>${p}</li>`).join("");
+  const obsHtml = t.obs ? `<div class="alerta"><b>Atenção neste estado:</b> ${t.obs}</div>` : "";
+  const confTxt = t.conf === "ALTA" ? "Confiança alta — confirme no 1º acesso" : "Confiança média — confirme no portal antes de distribuir";
+
+  const html = `
+  <div class="resultcard">
+    <div class="rc-head">
+      <div class="estado">
+        <div class="kk">${t.uf} · ${t.trib}</div>
+        <h2>${t.estado}</h2>
+        <div class="trib">Capital: ${t.capital} · Ação acidentária contra o INSS — Justiça Estadual</div>
+      </div>
+      <div class="sysbadge">
+        <small>Sistema</small>
+        <b>${sisShort(t)}</b>
+      </div>
+    </div>
+    <div class="rc-body">
+      <span class="conf ${t.conf}"><span class="dot"></span>${confTxt}</span>
+
+      <div class="cta-row">
+        <a class="btn-abrir" href="${t.url}" target="_blank" rel="noopener">
+          <span>Abrir o ${sisShort(t)} agora</span><span class="seta">↗</span>
+        </a>
+        <a class="btn-sec" href="#dados-fixos">📋 Dados fixos da ação</a>
+      </div>
+      <p style="font-size:12px;color:var(--cinza-500);margin-top:-2px;word-break:break-all">${t.url}</p>
+
+      <div class="metodo"><b>Sistema:</b> ${sisNome}.<br><b>Como logar:</b> ${SISTEMAS[t.sis].metodo}</div>
+
+      ${obsHtml}
+
+      <div class="nota-comp"><b>Competência / vara:</b> ${compNota}</div>
+
+      <div class="sec-tit">Passo a passo da distribuição — ${sisShort(t)}</div>
+      <ol class="passos">${passos}</ol>
+
+      <div class="sec-tit">Prefere distribuir com a IA? (opcional)</div>
+      <details class="ia">
+        <summary>
+          <span class="ico">✦</span>
+          <span class="stit">Usar o Claude no Chrome ou Claude Code para protocolar
+            <small>Copie o comando pronto, cole no Claude e ele abre o ${sisShort(t)} e te guia campo a campo.</small></span>
+          <span class="chev">▾</span>
+        </summary>
+        <div class="ia-body">
+          <p>Funciona com a <b>extensão Claude no Chrome</b> (clique no ícone do Claude no navegador) ou no <b>Claude Code</b>. Cole o texto abaixo — ele já vem com a URL do ${sisShort(t)} de ${t.estado} e os dados fixos. O Claude <b>para antes de assinar/protocolar</b> para você conferir.</p>
+          <div class="prompt">
+            <button class="copy-btn" onclick="copyPrompt(this)">Copiar comando</button>
+            <pre>${escapeHtml(promptIA(t))}</pre>
+          </div>
+          <p style="font-size:12.5px;color:var(--cinza-500)">Não usa IA? Tudo bem — é só seguir o passo a passo acima e clicar no botão "Abrir o ${sisShort(t)}".</p>
+        </div>
+      </details>
+
+      <div class="check">
+        <h4>Antes de protocolar, confira</h4>
+        <ul>
+          <li>Confirmou que o ${t.trib} usa mesmo o ${sisShort(t)} (portal oficial / Painel CNJ)</li>
+          <li>Classe Procedimento Comum Cível (7) e Assunto Auxílio-Acidente (Art. 86) com o código exibido</li>
+          <li>INSS no polo passivo (CNPJ 29.979.036/0001-40) e segurado no ativo</li>
+          <li>Justiça Gratuita = Sim · Valor da causa lançado · Prioridade se aplicável</li>
+          <li>Todos os anexos em PDF/A subidos e classificados</li>
+          <li>Depois: número CNJ, recibo, vara, data/hora salvos na pasta + ProJuris ADV</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+
+  const box = document.getElementById("resultado");
+  box.innerHTML = html;
+  document.querySelectorAll(".ufchip").forEach(c=>c.classList.toggle("sel", c.dataset.uf===uf));
+  box.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- grade de UFs ---------- */
+(function(){
+  const grid = document.getElementById("ufgrid");
+  TRIBUNAIS.slice().sort((a,b)=>a.estado.localeCompare(b.estado,"pt")).forEach(t=>{
+    const b=document.createElement("button");
+    b.className="ufchip"; b.dataset.uf=t.uf;
+    b.innerHTML=`<b>${t.uf}</b><span>${t.estado.length>13?t.trib:t.estado}</span>`;
+    b.title=t.estado;
+    b.addEventListener("click",()=>{ renderResultado(t.uf); document.getElementById("estadoInput").value=t.estado; hideSug(); });
+    grid.appendChild(b);
+  });
+})();
+
+/* ---------- tabela panorama ---------- */
+(function(){
+  const tb=document.getElementById("panoramaBody");
+  const ordem={NORTE:["AC","AP","AM","PA","RO","RR","TO"],NORDESTE:["AL","BA","CE","MA","PB","PE","PI","RN","SE"],CO:["DF","GO","MT","MS"],SUDESTE:["ES","MG","RJ","SP"],SUL:["PR","SC"]};
+  const seq=[].concat(ordem.NORTE,ordem.NORDESTE,ordem.CO,ordem.SUDESTE,ordem.SUL);
+  seq.forEach(uf=>{
+    const t=byUf[uf];
+    const tr=document.createElement("tr");
+    tr.className="clic"; tr.dataset.uf=uf;
+    const confTag = t.conf==="ALTA" ? '<span class="conf ALTA" style="margin:0"><span class="dot"></span>Alta</span>' : '<span class="conf MEDIA" style="margin:0"><span class="dot"></span>Média</span>';
+    tr.innerHTML=`<td><b>${t.uf}</b></td><td>${t.estado}<br><small style="color:var(--cinza-500)">${t.trib}</small></td><td><span class="pill ${t.sis}">${sisShort(t)}</span></td><td>${confTag}</td>`;
+    tr.addEventListener("click",()=>{ renderResultado(uf); document.getElementById("estadoInput").value=t.estado; window.scrollTo({top:0,behavior:"smooth"}); setTimeout(()=>renderResultado(uf),300); });
+    tb.appendChild(tr);
+  });
+})();
+
+/* ---------- busca / autocomplete ---------- */
+const input=document.getElementById("estadoInput");
+const sugBox=document.getElementById("sugestoes");
+let hlIndex=-1, atual=[];
+
+function norm(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim(); }
+
+function buscar(q){
+  const n=norm(q);
+  if(!n) return [];
+  return TRIBUNAIS.filter(t=>
+    norm(t.estado).includes(n) || norm(t.uf)===n || norm(t.uf).includes(n) ||
+    norm(t.capital).includes(n) || norm(t.trib).includes(n) || norm(sisShort(t)).includes(n)
+  ).slice(0,8);
+}
+
+function renderSug(lista){
+  atual=lista; hlIndex=-1;
+  if(!lista.length){ hideSug(); return; }
+  sugBox.innerHTML=lista.map((t,i)=>
+    `<button data-uf="${t.uf}" data-i="${i}"><span class="uf">${t.uf}</span> ${t.estado} <small>${t.capital} · ${sisShort(t)}</small></button>`
+  ).join("");
+  sugBox.classList.add("show");
+  sugBox.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click",()=>{ pick(b.dataset.uf); });
+  });
+}
+function hideSug(){ sugBox.classList.remove("show"); }
+function pick(uf){ const t=byUf[uf]; input.value=t.estado; hideSug(); renderResultado(uf); }
+
+input.addEventListener("input",()=>renderSug(buscar(input.value)));
+input.addEventListener("focus",()=>{ if(input.value) renderSug(buscar(input.value)); });
+input.addEventListener("keydown",e=>{
+  const btns=sugBox.querySelectorAll("button");
+  if(e.key==="ArrowDown"){ e.preventDefault(); hlIndex=Math.min(hlIndex+1,btns.length-1); upHl(btns); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); hlIndex=Math.max(hlIndex-1,0); upHl(btns); }
+  else if(e.key==="Enter"){
+    e.preventDefault();
+    if(hlIndex>=0 && atual[hlIndex]) pick(atual[hlIndex].uf);
+    else if(atual.length) pick(atual[0].uf);
+  } else if(e.key==="Escape"){ hideSug(); }
+});
+function upHl(btns){ btns.forEach((b,i)=>b.classList.toggle("hl",i===hlIndex)); }
+document.addEventListener("click",e=>{ if(!e.target.closest(".search-shell")) hideSug(); });
+
+/* ---------- copiar prompt ---------- */
+function copyPrompt(btn){
+  var pre=btn.parentElement.querySelector("pre");
+  var texto=pre.innerText;
+  function ok(){ var o=btn.textContent; btn.textContent="Copiado!"; btn.classList.add("copied"); setTimeout(function(){btn.textContent=o;btn.classList.remove("copied");},1700); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(ok).catch(fb); } else { fb(); }
+  function fb(){ try{ var ta=document.createElement("textarea"); ta.value=texto; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); }catch(e){ btn.textContent="Erro"; setTimeout(function(){btn.textContent="Copiar comando";},1700); } }
+}
+
+/* ---------- voltar ao topo ---------- */
+(function(){
+  var btn=document.getElementById("toTop");
+  window.addEventListener("scroll",function(){ if(window.scrollY>600){btn.classList.add("show");}else{btn.classList.remove("show");} },{passive:true});
+  btn.addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+})();
+</script>
+
+</body>
+</html>
